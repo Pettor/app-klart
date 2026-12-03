@@ -15,6 +15,20 @@ export interface ReleaseNote {
   fixes: ReleaseNoteItem[];
 }
 
+const v0210 = defineMessages({
+  carryOverTitle: {
+    description: "ReleaseNotes 0.21.0 - highlight title: pass My Day tasks on to tomorrow",
+    defaultMessage: "Save it for tomorrow",
+    id: "m79U90",
+  },
+  carryOverDescription: {
+    description: "ReleaseNotes 0.21.0 - highlight text: pass My Day tasks on to tomorrow",
+    defaultMessage:
+      "Press the calendar on a task in My Day and, if it's still open when the day ends, it's waiting in tomorrow's My Day. Press it again to change your mind.",
+    id: "Dwqn7N",
+  },
+});
+
 const v0200 = defineMessages({
   completeTitle: {
     description: "ReleaseNotes 0.20.0 - highlight title: complete tasks straight from Suggestions",
@@ -1015,6 +1029,11 @@ const v010 = defineMessages({
  * entry here; people who update see every entry newer than the last one they saw.
  */
 export const RELEASE_NOTES: ReleaseNote[] = [
+  {
+    version: "0.21.0",
+    highlights: [{ emoji: "📅", title: v0210.carryOverTitle, description: v0210.carryOverDescription }],
+    fixes: [],
+  },
   {
     version: "0.20.0",
     highlights: [
