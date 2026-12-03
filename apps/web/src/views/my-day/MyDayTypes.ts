@@ -16,6 +16,8 @@ import type { SmartView } from "~/core/tasks/KlartAtoms";
 
 export interface MyDayTask extends TaskRowTask {
   isInMyDay: boolean;
+  /** In today's My Day and marked to be passed on to tomorrow's. */
+  isCarryOver?: boolean;
   /** Shown in the details sheet that a tap on a task opens on phones. */
   notes: string;
 }
@@ -44,6 +46,8 @@ export interface MyDayTaskActions {
   onToggleImportant: (taskId: string) => void;
   onAddToMyDay: (taskId: string) => void;
   onRemoveFromMyDay: (taskId: string) => void;
+  /** Marks or unmarks a My Day task to be passed on to tomorrow's My Day. */
+  onToggleCarryOver: (taskId: string) => void;
   onArchive: (taskId: string) => void;
   /** Opens the task in the editor. */
   onOpen: (taskId: string) => void;

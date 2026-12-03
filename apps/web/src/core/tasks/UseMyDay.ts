@@ -56,6 +56,8 @@ export interface MyDayState {
   /** Every tag on a task in the current context (except the context's own tag), most used first. */
   searchTags: string[];
   inTodayIds: Set<string>;
+  /** Tasks in today's My Day marked to be passed on to tomorrow's. */
+  carryOverIds: Set<string>;
   /** `views/today.json` for the visible tasks. */
   todayView: TodayView;
 }
@@ -100,6 +102,7 @@ export function useMyDay(): MyDayState {
     const visibleById = new Map(visible.map((task) => [task.id, task]));
     const todayDay = data.days[today];
     const inTodayIds = new Set(todayDay?.items.map((item) => item.taskId));
+    const carryOverIds = new Set(todayDay?.items.filter((item) => item.carryOver).map((item) => item.taskId));
     const dayTasks = (todayDay?.items ?? []).flatMap((item) => {
       const task = visibleById.get(item.taskId);
       return task ? [task] : [];
@@ -183,6 +186,7 @@ export function useMyDay(): MyDayState {
       tags,
       searchTags,
       inTodayIds,
+      carryOverIds,
       todayView,
     };
   }, [data, today, currentContext, tag, search, smartView, suggestionSettings, snoozes]);

@@ -88,6 +88,8 @@ export function MyDayTaskList({
         onToggleImportant={toggleImportant}
         onAddToMyDay={actions.onAddToMyDay}
         onRemoveFromMyDay={actions.onRemoveFromMyDay}
+        isCarryOver={task.isCarryOver}
+        onToggleCarryOver={smartView === "day" ? actions.onToggleCarryOver : undefined}
         onArchive={actions.onArchive}
         onOpen={isPhone ? details.open : actions.onOpen}
         isSelected={task.id === selectedTaskId}
@@ -206,6 +208,7 @@ export function MyDayTaskList({
           onToggleImportant={toggleImportant}
           onAddToMyDay={actions.onAddToMyDay}
           onRemoveFromMyDay={actions.onRemoveFromMyDay}
+          onToggleCarryOver={smartView === "day" ? actions.onToggleCarryOver : undefined}
           onEdit={(taskId) => {
             details.close();
             actions.onOpen(taskId);

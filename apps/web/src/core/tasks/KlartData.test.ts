@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   addToDay,
   archiveTask,
+  carryOverToDay,
   createEmptyData,
   createTask,
   moveContext,
@@ -12,9 +13,11 @@ import {
   removeContext,
   removeFromDay,
   setTaskDone,
+  toggleCarryOver,
   updateTask,
   withoutHiddenContexts,
 } from "./KlartData";
+import type { KlartData } from "./KlartData";
 import { parseQuickAdd } from "./QuickAdd";
 import { createShoppingList, upsertList } from "~/core/shopping/ShoppingData";
 
@@ -262,5 +265,44 @@ describe("recurring tasks", () => {
     const reconciled = reconcileRecurringTasks(completed, LATER);
     expect(Object.keys(reconciled.tasks)).toHaveLength(2);
     expect(reconcileRecurringTasks(reconciled, LATER)).toBe(reconciled);
+  });
+});
+
+describe("carryOverToDay", () => {
+  const TOMORROW = "2026-10-22";
+
+  it("passes marked open tasks on to the next day once", () => {
+    const base = setup();
+    const done = createTask(
+      parseQuickAdd("done thing", { today: TODAY, contexts: base.contexts, currentContext: "all" }),
+      CREATED,
+      "T2"
+    );
+    let data: KlartData = { ...base, tasks: { ...base.tasks, T2: { ...done, status: "done" } } };
+    data = addToDay(
+      data,
+      TODAY,
+      [
+        { taskId: "T1", addedBy: "user", reason: null },
+        { taskId: "T2", addedBy: "user", reason: null },
+      ],
+      CREATED
+    );
+    data = toggleCarryOver(toggleCarryOver(data, TODAY, "T1"), TODAY, "T2");
+    expect(data.days[TODAY]!.items.every((item) => item.carryOver)).toBe(true);
+
+    const next = carryOverToDay(data, TOMORROW, LATER);
+    expect(next.days[TOMORROW]!.items.map((item) => item.taskId)).toEqual(["T1"]);
+    expect(next.days[TODAY]!.items.some((item) => "carryOver" in item)).toBe(false);
+
+    // Taken out of tomorrow, it stays out.
+    const removed = removeFromDay(next, TOMORROW, "T1");
+    expect(carryOverToDay(removed, TOMORROW, LATER)).toBe(removed);
+  });
+
+  it("leaves today's own marks for tomorrow", () => {
+    let data = addToDay(setup(), TODAY, [{ taskId: "T1", addedBy: "user", reason: null }], CREATED);
+    data = toggleCarryOver(data, TODAY, "T1");
+    expect(carryOverToDay(data, TODAY, LATER)).toBe(data);
   });
 });

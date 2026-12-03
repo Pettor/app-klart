@@ -13,6 +13,7 @@ import {
   removeContext,
   removeFromDay,
   setTaskDone,
+  toggleCarryOver,
   updateContext,
   updateTask,
 } from "./KlartData";
@@ -34,6 +35,8 @@ export interface KlartActions {
   archive: (taskId: string) => void;
   addToToday: (items: { taskId: string; reason: SuggestionReason | null; addedBy?: DayItemSource }[]) => void;
   removeFromToday: (taskId: string) => void;
+  /** Marks or unmarks a task in today's My Day to be passed on to tomorrow's. */
+  toggleCarryOver: (taskId: string) => void;
   /** Reorders today's My Day: puts a task just before or after another one. */
   moveInToday: (taskId: string, targetId: string, position: "before" | "after") => void;
   createContext: (name: string, color: ContextColor) => KlartContext;
@@ -102,6 +105,7 @@ export function useKlartActions(): KlartActions {
           )
         ),
       removeFromToday: (taskId) => change((current) => removeFromDay(current, today, taskId)),
+      toggleCarryOver: (taskId) => change((current) => toggleCarryOver(current, today, taskId)),
       moveInToday: (taskId, targetId, position) =>
         change((current) => moveDayItemNextTo(current, today, taskId, targetId, position)),
       createContext: (name, color) => {

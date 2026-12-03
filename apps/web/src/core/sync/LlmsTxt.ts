@@ -31,6 +31,8 @@ export const LLMS_TXT = `# Klart
 ## Common jobs
 - Plan today: read views/suggestions.json, pick items, append
   { "taskId", "addedAt", "addedBy": "agent", "reason" } to days/<today>.json.
+  An item with "carryOver": true is passed on: the app adds it to the next
+  day's My Day if the task is still open, then clears the flag.
 - Add a task: write inbox/<anything>.txt with a quick-add line, e.g.
   "#work #acme @2026-07-08 #team find more tasks to create".
 - Complete a task: set "status": "done" and "completedAt" in its file.

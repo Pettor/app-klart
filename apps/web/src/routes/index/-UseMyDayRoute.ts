@@ -104,7 +104,7 @@ export function useMyDayRoute(editingId: string | null, page: "day" | "shop" = "
   const shopping = useShopping();
   const automations = useAutomations();
 
-  const { contexts, currentContext, today, inTodayIds } = myDay;
+  const { contexts, currentContext, today, inTodayIds, carryOverIds } = myDay;
   const selected = findContext(contexts, currentContext);
   const allName = intl.formatMessage({
     description: "MyDay - name of the built-in view showing every context",
@@ -288,7 +288,10 @@ export function useMyDayRoute(editingId: string | null, page: "day" | "shop" = "
       isActive: page === "shop",
       onOpen: () => page === "day" && openShopping(),
     },
-    tasks: myDay.listTasks.map((task) => toMyDayTask(task, contexts, inTodayIds, lists)),
+    tasks: myDay.listTasks.map((task) => ({
+      ...toMyDayTask(task, contexts, inTodayIds, lists),
+      isCarryOver: carryOverIds.has(task.id),
+    })),
     doneTasks:
       myDay.smartView === "day" ? myDay.doneTasks.map((task) => toMyDayTask(task, contexts, inTodayIds, lists)) : [],
     showContextOnTasks: currentContext === ALL_CONTEXTS,
@@ -297,6 +300,7 @@ export function useMyDayRoute(editingId: string | null, page: "day" | "shop" = "
       onToggleImportant: actions.toggleImportant,
       onAddToMyDay: (taskId) => actions.addToToday([{ taskId, reason: null, addedBy: "user" }]),
       onRemoveFromMyDay: actions.removeFromToday,
+      onToggleCarryOver: actions.toggleCarryOver,
       onArchive: (taskId) => {
         actions.archive(taskId);
         if (taskId === editingId) {

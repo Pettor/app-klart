@@ -194,6 +194,19 @@ export const CompleteAndStar: Story = {
   },
 };
 
+export const CarryOver: Story = {
+  args: { ...defaultArgs, onToggleCarryOver: fn() },
+  play: async ({ args, canvas, userEvent }) => {
+    const toggle = canvas.getByRole("button", { name: "Pass on to tomorrow" });
+    await userEvent.click(toggle);
+    await expect(args.onToggleCarryOver).toHaveBeenCalledWith("w1");
+  },
+};
+
+export const CarriedOver: Story = {
+  args: { ...defaultArgs, isCarryOver: true, onToggleCarryOver: fn() },
+};
+
 export const Selected: Story = {
   args: { ...defaultArgs, onOpen: fn(), isSelected: true },
 };

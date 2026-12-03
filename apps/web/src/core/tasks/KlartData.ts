@@ -1,4 +1,4 @@
-import type { DayFile, DayItemSource, SuggestionReason } from "./Day";
+import type { DayFile, DayItem, DayItemSource, SuggestionReason } from "./Day";
 import { createDay, dayHasTask } from "./Day";
 import { addDays, daysBetween, parseLocalDate, toLocalDate, toUtcTimestamp } from "./LocalDate";
 import type { ParsedQuickAdd } from "./QuickAdd";
@@ -234,6 +234,53 @@ export function removeFromDay(data: KlartData, date: string, taskId: string): Kl
     ...data,
     days: { ...data.days, [date]: { ...day!, items: day!.items.filter((item) => item.taskId !== taskId) } },
   };
+}
+
+function withoutCarryOver(item: DayItem): DayItem {
+  const rest = { ...item };
+  delete rest.carryOver;
+  return rest;
+}
+
+/** Marks or unmarks a My Day item to be passed on to the next day. */
+export function toggleCarryOver(data: KlartData, date: string, taskId: string): KlartData {
+  const day = data.days[date];
+  if (!dayHasTask(day, taskId)) {
+    return data;
+  }
+  const items = day!.items.map((item) =>
+    item.taskId !== taskId ? item : item.carryOver ? withoutCarryOver(item) : { ...item, carryOver: true }
+  );
+  return { ...data, days: { ...data.days, [date]: { ...day!, items } } };
+}
+
+/**
+ * Moves tasks marked to be passed on from earlier days into `today`'s My Day, if they're still open, and clears
+ * the marks so a task taken out of today stays out. Idempotent; run when the date changes and after a sync pull.
+ */
+export function carryOverToDay(data: KlartData, today: string, now: Date): KlartData {
+  const earlier = Object.values(data.days)
+    .filter((day) => day.date < today && day.items.some((item) => item.carryOver))
+    .sort((a, b) => a.date.localeCompare(b.date));
+  if (earlier.length === 0) {
+    return data;
+  }
+  const days = { ...data.days };
+  const carried: string[] = [];
+  for (const day of earlier) {
+    days[day.date] = { ...day, items: day.items.map((item) => (item.carryOver ? withoutCarryOver(item) : item)) };
+    for (const item of day.items) {
+      if (item.carryOver && data.tasks[item.taskId]?.status === "open") {
+        carried.push(item.taskId);
+      }
+    }
+  }
+  return addToDay(
+    { ...data, days },
+    today,
+    carried.map((taskId) => ({ taskId, addedBy: "user", reason: "left_from_yesterday" })),
+    now
+  );
 }
 
 export function moveDayItem(data: KlartData, date: string, taskId: string, toIndex: number): KlartData {

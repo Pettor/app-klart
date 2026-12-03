@@ -1,13 +1,22 @@
 import { useEffect } from "react";
-import { useAtom } from "jotai";
-import { todayAtom } from "./KlartAtoms";
+import { useAtom, useSetAtom } from "jotai";
+import { klartDataAtom, todayAtom } from "./KlartAtoms";
+import { carryOverToDay } from "./KlartData";
 import { toLocalDate } from "./LocalDate";
 
 const CHECK_INTERVAL_MS = 30_000;
 
-/** Keeps {@link todayAtom} in step with the clock, so My Day rolls over at midnight. Mount once. */
+/**
+ * Keeps {@link todayAtom} in step with the clock, so My Day rolls over at midnight, and passes on the tasks marked
+ * for the next day. Mount once.
+ */
 export function useTodayTicker(): void {
   const [today, setToday] = useAtom(todayAtom);
+  const setData = useSetAtom(klartDataAtom);
+
+  useEffect(() => {
+    setData((current) => carryOverToDay(current, today, new Date()));
+  }, [today, setData]);
 
   useEffect(() => {
     function check(): void {

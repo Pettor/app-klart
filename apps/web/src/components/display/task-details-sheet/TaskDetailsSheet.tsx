@@ -1,6 +1,6 @@
 import { useState, type ReactElement } from "react";
-import { ArrowPathIcon, BellIcon, StarIcon } from "@heroicons/react/20/solid";
-import { StarIcon as StarOutlineIcon } from "@heroicons/react/24/outline";
+import { ArrowPathIcon, BellIcon, CalendarIcon, StarIcon } from "@heroicons/react/20/solid";
+import { CalendarIcon as CalendarOutlineIcon, StarIcon as StarOutlineIcon } from "@heroicons/react/24/outline";
 import { Button, Drawer, ToggleButton } from "@heroui/react";
 import clsx from "clsx";
 import { useIntl } from "react-intl";
@@ -15,6 +15,8 @@ import { formatRepeat } from "~/core/tasks/FormatRepeat";
 export interface TaskDetailsTask extends TaskRowTask {
   notes: string;
   isInMyDay: boolean;
+  /** In today's My Day and marked to be passed on to tomorrow's. */
+  isCarryOver?: boolean;
 }
 
 export interface TaskDetailsSheetProps {
@@ -26,6 +28,8 @@ export interface TaskDetailsSheetProps {
   onToggleImportant: (taskId: string) => void;
   onAddToMyDay: (taskId: string) => void;
   onRemoveFromMyDay: (taskId: string) => void;
+  /** Shows a toggle, on My Day tasks, that passes the task on to tomorrow's My Day. */
+  onToggleCarryOver?: (taskId: string) => void;
   /** Opens the task in the editor. */
   onEdit: (taskId: string) => void;
 }
@@ -51,6 +55,7 @@ export function TaskDetailsSheet({
   onToggleImportant,
   onAddToMyDay,
   onRemoveFromMyDay,
+  onToggleCarryOver,
   onEdit,
 }: TaskDetailsSheetProps): ReactElement {
   // Keeps showing the last task while the sheet slides away.
@@ -81,6 +86,7 @@ export function TaskDetailsSheet({
                   onToggleImportant={onToggleImportant}
                   onAddToMyDay={onAddToMyDay}
                   onRemoveFromMyDay={onRemoveFromMyDay}
+                  onToggleCarryOver={onToggleCarryOver}
                   onEdit={onEdit}
                 />
               )}
@@ -104,6 +110,7 @@ function TaskDetailsBody({
   onToggleImportant,
   onAddToMyDay,
   onRemoveFromMyDay,
+  onToggleCarryOver,
   onEdit,
 }: TaskDetailsBodyProps): ReactElement {
   const intl = useIntl();
@@ -127,6 +134,30 @@ function TaskDetailsBody({
         >
           {task.title}
         </h2>
+        {!task.done && task.isInMyDay && onToggleCarryOver && (
+          <ToggleButton
+            isIconOnly
+            variant="ghost"
+            isSelected={!!task.isCarryOver}
+            onChange={() => onToggleCarryOver(task.id)}
+            aria-label={intl.formatMessage({
+              description: "TaskDetailsSheet - aria-label for the toggle passing a My Day task on to tomorrow's My Day",
+              defaultMessage: "Pass on to tomorrow",
+              id: "D4OGR0",
+            })}
+            data-testid="task-details__carry-over"
+            className={clsx(
+              "bg-surface-secondary data-[selected=true]:bg-surface-secondary size-10 shrink-0 rounded-full",
+              task.isCarryOver ? "text-accent" : "text-muted"
+            )}
+          >
+            {task.isCarryOver ? (
+              <CalendarIcon className="size-[19px]" />
+            ) : (
+              <CalendarOutlineIcon className="size-[19px]" />
+            )}
+          </ToggleButton>
+        )}
         <ToggleButton
           isIconOnly
           variant="ghost"

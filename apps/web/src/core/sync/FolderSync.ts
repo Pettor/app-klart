@@ -13,7 +13,7 @@ import { buildShoppingView, buildSuggestionsView, buildTodayView } from "~/core/
 import type { DayFile } from "~/core/tasks/Day";
 import { DayFileSchema } from "~/core/tasks/Day";
 import type { KlartData } from "~/core/tasks/KlartData";
-import { createTask, reconcileRecurringTasks } from "~/core/tasks/KlartData";
+import { carryOverToDay, createTask, reconcileRecurringTasks } from "~/core/tasks/KlartData";
 import { toUtcTimestamp } from "~/core/tasks/LocalDate";
 import { parseQuickAdd } from "~/core/tasks/QuickAdd";
 import type { Task } from "~/core/tasks/Task";
@@ -490,7 +490,7 @@ export class FolderSync {
 
     // A task completed in another app or by an agent marks its shopping item bought, or brings a recurring one back.
     if (changed) {
-      data = reconcileRecurringTasks(reconcileShoppingTasks(data), new Date());
+      data = carryOverToDay(reconcileRecurringTasks(reconcileShoppingTasks(data), new Date()), today, new Date());
     }
 
     let inboxCount = 0;

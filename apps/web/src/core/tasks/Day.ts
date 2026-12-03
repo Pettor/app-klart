@@ -21,6 +21,8 @@ export interface DayItem {
   addedAt: string;
   addedBy: DayItemSource;
   reason: SuggestionReason | null;
+  /** Marked to be passed on: the next day's My Day gets the task too, if it's still open. */
+  carryOver?: boolean;
 }
 
 /** What's in My Day for one date, stored as `days/<date>.json`. Order is display order. */
@@ -40,6 +42,7 @@ export const DayFileSchema = z.object({
         addedAt: z.string().catch(""),
         addedBy: z.enum(["user", "quick_add", "suggestion", "agent"]).catch("agent"),
         reason: z.enum(SUGGESTION_REASONS).nullable().catch(null),
+        carryOver: z.boolean().optional().catch(undefined),
       })
     )
     .catch([]),

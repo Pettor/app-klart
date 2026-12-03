@@ -113,6 +113,7 @@ function buildArgs(contextId: string): Props {
       onToggleImportant: fn(),
       onAddToMyDay: fn(),
       onRemoveFromMyDay: fn(),
+      onToggleCarryOver: fn(),
       onArchive: fn(),
       onOpen: fn(),
       onMoveInMyDay: fn(),

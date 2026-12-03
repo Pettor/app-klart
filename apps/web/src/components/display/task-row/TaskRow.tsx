@@ -4,12 +4,13 @@ import {
   ArrowTopRightOnSquareIcon,
   Bars3BottomLeftIcon,
   BellIcon,
+  CalendarIcon,
   EllipsisHorizontalIcon,
   ShoppingCartIcon,
   StarIcon,
   SunIcon,
 } from "@heroicons/react/20/solid";
-import { StarIcon as StarOutlineIcon } from "@heroicons/react/24/outline";
+import { CalendarIcon as CalendarOutlineIcon, StarIcon as StarOutlineIcon } from "@heroicons/react/24/outline";
 import { Button, Dropdown, Label, Link, ToggleButton } from "@heroui/react";
 import { useBreakpoint } from "@package/react";
 import clsx from "clsx";
@@ -59,6 +60,10 @@ export interface TaskRowProps {
   onToggleImportant: (taskId: string) => void;
   onAddToMyDay?: (taskId: string) => void;
   onRemoveFromMyDay?: (taskId: string) => void;
+  /** Marked to be passed on to tomorrow's My Day. */
+  isCarryOver?: boolean;
+  /** Shows a toggle, on My Day tasks, that passes the task on to tomorrow's My Day. */
+  onToggleCarryOver?: (taskId: string) => void;
   onArchive?: (taskId: string) => void;
   /** Makes the title pressable, e.g. to open the task editor. */
   onOpen?: (taskId: string) => void;
@@ -111,6 +116,8 @@ export function TaskRow({
   onToggleImportant,
   onAddToMyDay,
   onRemoveFromMyDay,
+  isCarryOver = false,
+  onToggleCarryOver,
   onArchive,
   onOpen,
   isSelected = false,
@@ -390,6 +397,32 @@ export function TaskRow({
               >
                 <SunIcon className="size-4" />
               </Button>
+            )}
+
+            {!task.done && !isLean && isInMyDay && onToggleCarryOver && (
+              <ToggleButton
+                isIconOnly
+                variant="ghost"
+                size="sm"
+                isSelected={isCarryOver}
+                onChange={() => onToggleCarryOver(task.id)}
+                aria-label={intl.formatMessage({
+                  description: "TaskRow - aria-label for the toggle passing a My Day task on to tomorrow's My Day",
+                  defaultMessage: "Pass on to tomorrow",
+                  id: "AgPo9s",
+                })}
+                data-testid="task-row__carry-over"
+                className={clsx(
+                  "size-9 data-[selected=true]:bg-transparent",
+                  isCarryOver ? "text-accent" : "text-muted slab-reveal"
+                )}
+              >
+                {isCarryOver ? (
+                  <CalendarIcon className="size-[18px]" />
+                ) : (
+                  <CalendarOutlineIcon className="size-[18px]" />
+                )}
+              </ToggleButton>
             )}
 
             {!task.done && !isLean && (
